@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grand Horizon Events - Reservation System</title>
+    
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg-dark: #0f172a;
+            --text-main: #334155;
+            --bg-light: #f8fafc;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-main);
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin: 40px 0;
+        }
+
+        header h1 {
+            color: var(--bg-dark);
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: #64748b;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        @media (min-width: 768px) {
+            .container {
+                grid-template-columns: 3fr 2fr;
+            }
+        }
+
+        .form-container, .summary-container {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        h2 {
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            color: var(--bg-dark);
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="number"],
+        input[type="date"],
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary);
+        }
+
+        .addons {
+            margin: 25px 0;
+            background: #f1f5f9;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .addons h3 {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+        }
+
+        .addons label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: normal;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+
+        .addons input {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary);
+        }
+
+        button {
+            width: 100%;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        /* Summary Panel Styles */
+        .placeholder-text {
+            color: #94a3b8;
+            font-style: italic;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 0.95rem;
+        }
+
+        hr {
+            border: 0;
+            border-top: 1px solid #e2e8f0;
+            margin: 20px 0;
+        }
+
+        .total-section {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--bg-dark);
+        }
+
+        /* Success Pop-up Modal Styles */
+        .modal {
+            display: none; 
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            max-width: 450px;
+            width: 90%;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .modal-content h3 {
+            margin-bottom: 15px;
+            color: #10b981;
+        }
+
+        .modal-content p {
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .modal-content button {
+            width: auto;
+            padding: 10px 30px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Grand Horizon Events</h1>
+        <p>Book your perfect venue for weddings, corporate events, and parties.</p>
+    </header>
+
+    <div class="container">
+        <div class="form-container">
+            <h2>Reserve Your Venue</h2>
+            <form id="bookingForm">
+                <div class="form-group">
+                    <label for="fullName">Full Name</label>
+                    <input type="text" id="fullName" required placeholder="John Doe">
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" required placeholder="john@example.com">
+                </div>
+
+                <div class="form-group">
+                    <label for="venueType">Select Venue Hall</label>
+                    <select id="venueType" required>
+                        <option value="" disabled selected>Choose a hall...</option>
+                        <option value="ballroom" data-price="1500">Grand Ballroom ($1,500/day)</option>
+                        <option value="garden" data-price="1000">Sunset Garden ($1,000/day)</option>
+                        <option value="conference" data-price="800">Apex Conference Hall ($800/day)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="eventDate">Event Date</label>
+                    <input type="date" id="eventDate" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="guests">Estimated Guests</label>
+                    <input type="number" id="guests" min="10" max="500" required placeholder="Min 10 - Max 500">
+                </div>
+
+                <div class="addons">
+                    <h3>Add-on Services</h3>
+                    <label>
+                        <input type="checkbox" class="addon-check" value="catering" data-price="25"> Catering ($25 per guest)
+                    </label>
+                    <label>
+                        <input type="checkbox" class="addon-check" value="decor" data-price="350"> Premium Decoration ($350 flat)
+                    </label>
+                    <label>
+                        <input type="checkbox" class="addon-check" value="sound" data-price="200"> Sound & Lighting System ($200 flat)
+                    </label>
+                </div>
+
+                <button type="submit" id="submitBtn">Confirm Booking</button>
+            </form>
+        </div>
+
+        <div class="summary-container">
+            <h2>Live Price Summary</h2>
+            <div id="summaryContent">
+                <p class="placeholder-text">Fill out the form to see your real-time breakdown.</p>
+            </div>
+            <hr>
+            <div class="total-section">
+                <span>Total Estimated Cost:</span>
+                <span id="totalPrice">$0.00</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="successModal" class="modal">
+        <div class="modal-content">
+            <h3>🎉 Reservation Successful!</h3>
+            <p id="modalMessage"></p>
+            <button onclick="closeModal()">Close</button>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const form = document.getElementById('bookingForm');
+        const venueSelect = document.getElementById('venueType');
+        const guestInput = document.getElementById('guests');
+        const addonChecks = document.querySelectorAll('.addon-check');
+        const summaryContent = document.getElementById('summaryContent');
+        const totalPriceEl = document.getElementById('totalPrice');
+        const successModal = document.getElementById('successModal');
+        const modalMessage = document.getElementById('modalMessage');
+
+        // Constraint: Prevent booking dates in the past
+        const dateInput = document.getElementById('eventDate');
+        const today = new Date().toISOString().split('T')[0];
+        dateInput.min = today;
+
+        // Listener for dynamic price calculation
+        form.addEventListener('input', calculateTotal);
+
+        function calculateTotal() {
+            let total = 0;
+            let htmlSummary = '';
+
+            // 1. Calculate Venue Core Cost
+            const selectedVenue = venueSelect.options[venueSelect.selectedIndex];
+            if (selectedVenue && selectedVenue.value !== "") {
+                const venuePrice = parseFloat(selectedVenue.getAttribute('data-price'));
+                total += venuePrice;
+                htmlSummary += `<div class="summary-item"><span>${selectedVenue.text.split(' (')[0]}</span> <span>$${venuePrice}</span></div>`;
+            }
+
+            // 2. Guest Count Tracking
+            const guestCount = parseInt(guestInput.value) || 0;
+            if (guestCount > 0) {
+                htmlSummary += `<div class="summary-item"><span>Estimated Guests</span> <span>${guestCount} people</span></div>`;
+            }
+
+            // 3. Calculate Checkbox Add-ons
+            addonChecks.forEach(checkbox => {
+                if (checkbox.checked) {
+                    const price = parseFloat(checkbox.getAttribute('data-price'));
+                    let finalPrice = price;
+                    let label = checkbox.parentElement.textContent.split(' (')[0].trim();
+
+                    // Multiplication modifier for catering setup
+                    if (checkbox.value === 'catering') {
+                        finalPrice = price * guestCount;
+                        label += ` (${guestCount} guests)`;
+                    }
+
+                    total += finalPrice;
+                    htmlSummary += `<div class="summary-item"><span>+ ${label}</span> <span>$${finalPrice}</span></div>`;
+                }
+            });
+
+            // Update DOM Presentation
+            if (htmlSummary === '') {
+                summaryContent.innerHTML = '<p class="placeholder-text">Fill out the form to see your real-time breakdown.</p>';
+            } else {
+                summaryContent.innerHTML = htmlSummary;
+            }
+            
+            totalPriceEl.textContent = `$${total.toLocaleString()}`;
+            return total;
+        }
+
+        // Form Submit interception
+        form.addEventListener('submit', function(e) {
+            e.preventDefault(); 
+
+            const name = document.getElementById('fullName').value;
+            const date = document.getElementById('eventDate').value;
+            const venueText = venueSelect.options[venueSelect.selectedIndex].text.split(' (')[0];
+            const finalBill = totalPriceEl.textContent;
+
+            // Compile information string into Modal
+            modalMessage.innerHTML = `Thank you, <strong>${name}</strong>!<br>Your reservation for the <strong>${venueText}</strong> on <strong>${date}</strong> has been received.<br><br>Estimated Total: <strong>${finalBill}</strong>`;
+            
+            // Pop the window modal open
+            successModal.style.display = 'flex';
+        });
+
+        // Clear view state & reset inputs
+        function closeModal() {
+            successModal.style.display = 'none';
+            form.reset();
+            calculateTotal(); 
+        }
+    </script>
+</body>
+</html>
